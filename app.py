@@ -22,7 +22,7 @@ if question:
     try:
         answer = load_rag()(question)
     except Exception as error:
-                print("Error type:", type(error).__name__, flush=True)
+        print("Error type:", type(error).__name__, flush=True)
         answer = f"Sorry, something went wrong ({type(error).__name__})."
     st.chat_message("assistant").write(answer)
     st.session_state.history += [("user", question), ("assistant", answer)]
