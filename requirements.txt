@@ -5,3 +5,4 @@ langchain-chroma
 langchain-text-splitters
 pymupdf
 python-dotenv
+rank-bm25
