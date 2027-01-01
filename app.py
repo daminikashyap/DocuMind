@@ -1,9 +1,11 @@
 import streamlit as st
 
 st.title("DocuMind")
-st.caption("Ask questions about the IT support guides (made-up demo data)")
+st.caption("IT support guides (made-up) and selected PostgreSQL manual pages")
+st.info("Try: How do I fix a full Linux disk?\n\n"
+        "Or: How do I restore a plain text SQL dump?")
 
-@st.cache_resource(show_spinner="Reading documents...")
+@st.cache_resource(show_spinner="Reading documents... the first time can take a few minutes")
 def load_rag():
     import ingest  # builds the search database
     from rag import ask
@@ -22,7 +24,7 @@ if question:
     try:
         answer = load_rag()(question)
     except Exception as error:
-        print("Error type:", type(error).__name__, flush=True)
+        print("Error:", str(error)[:300], flush=True)
         answer = f"Sorry, something went wrong ({type(error).__name__})."
     st.chat_message("assistant").write(answer)
     st.session_state.history += [("user", question), ("assistant", answer)]
