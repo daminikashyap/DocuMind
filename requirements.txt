@@ -6,3 +6,4 @@ langchain-text-splitters
 pymupdf
 python-dotenv
 rank-bm25
+mcp>=2,<3

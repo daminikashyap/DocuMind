@@ -33,7 +33,31 @@ if file:
             st.stop()
     store = st.session_state.store
     st.sidebar.success("Answering from your PDF")
+# Agent demo
+st.sidebar.divider()
+st.sidebar.subheader("Agent demo (simulated database)")
+st.session_state.setdefault("runs", 0)
 
+if st.sidebar.button("Investigate stuck users"):
+    if st.session_state.runs >= 3:
+        st.sidebar.warning("Demo limit: 3 investigations per visit.")
+    else:
+        st.session_state.runs += 1
+        try:
+            with st.spinner("Agent is investigating..."):
+                load_rag()
+                import make_db  # creates the practice database
+                from agent import investigate
+                st.session_state.report = investigate("Why are users stuck?")
+        except Exception as error:
+            print("Agent error:", str(error)[:300], flush=True)
+            st.error("The agent could not finish. Please try again in a minute.")
+
+if "report" in st.session_state:
+    answer, used = st.session_state.report
+    with st.expander("Agent report", expanded=True):
+        st.caption("Tools used: " + ", ".join(used))
+        st.markdown(answer)
 # Chat
 if "history" not in st.session_state:
     st.session_state.history = []
