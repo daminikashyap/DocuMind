@@ -15,11 +15,11 @@ def is_unsafe(question):
     text = question.lower()
     return any(phrase in text for phrase in BLOCKED)
 
-def ask(question):
+def ask(question, store=None):
     if is_unsafe(question):
         return "I can't help with that request."
 
-    results = db.similarity_search(question, k=3)
+    results = (store or db).similarity_search(question, k=3)
 
     context = ""
     for r in results:

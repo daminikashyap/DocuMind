@@ -11,6 +11,30 @@ def load_rag():
     from rag import ask
     return ask
 
+# PDF upload in the sidebar
+file = st.sidebar.file_uploader("Upload your own PDF (max 5 MB)", type="pdf")
+st.sidebar.caption("Text is sent to Google's Gemini. Don't upload private files.")
+store = None
+
+if file:
+    if file.size > 5_000_000:
+        st.sidebar.error("File is too large.")
+        st.stop()
+    if st.session_state.get("file_id") != file.file_id:
+        try:
+            load_rag()
+            from rag import embeddings
+            from upload import build_store
+            st.session_state.store = build_store(file.name, file.getvalue(), embeddings)
+            st.session_state.file_id = file.file_id
+        except Exception as error:
+            print("Upload error:", str(error)[:300], flush=True)
+            st.sidebar.error("Could not read this PDF. Use a text PDF of 20 pages or fewer, or try again later.")
+            st.stop()
+    store = st.session_state.store
+    st.sidebar.success("Answering from your PDF")
+
+# Chat
 if "history" not in st.session_state:
     st.session_state.history = []
 
@@ -22,7 +46,7 @@ question = st.chat_input("Ask a question", max_chars=300)
 if question:
     st.chat_message("user").write(question)
     try:
-        answer = load_rag()(question)
+        answer = load_rag()(question, store)
     except Exception as error:
         print("Error:", str(error)[:300], flush=True)
         answer = f"Sorry, something went wrong ({type(error).__name__})."
