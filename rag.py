@@ -1,7 +1,6 @@
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
 from langchain_chroma import Chroma
-from hybrid import hybrid_search
 
 load_dotenv()
 
@@ -20,7 +19,7 @@ def ask(question):
     if is_unsafe(question):
         return "I can't help with that request."
 
-    results = hybrid_search(db, question)
+    results = db.similarity_search(question, k=3)
 
     context = ""
     for r in results:

@@ -1,5 +1,6 @@
 import time
-from rag import db
+from rag import db, llm
+from rerank import rerank
 from hybrid import hybrid_search, COMMON
 
 # question, expected file, expected page (None = any page)
@@ -25,7 +26,7 @@ searches = {
     "Hybrid": lambda q: hybrid_search(db, q),
 }
 searches["Improved hybrid"] = lambda q: hybrid_search(db, q, skip=COMMON, weight=0.3)
-
+searches["Reranked"] = lambda q: rerank(llm, db, q)
 tests += [
     ("pg_dumpall", "postgres_backup", None),
     ("du -sh", "linux_disk", 1),
@@ -43,6 +44,6 @@ for name, search in searches.items():
         top3 += any(hits)
         if not hits[0]:
             print("  Not first:", question)
-        time.sleep(2)
+        time.sleep(7)
     print(f"Best result correct: {first}/{len(tests)}")
     print(f"Correct in top 3: {top3}/{len(tests)}")

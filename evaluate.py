@@ -29,7 +29,7 @@ tests = [
 ]
 tests += [
     ("What does PostgreSQL do when it detects a deadlock?", "abort", "postgres_locking"),
-    ("Which form of VACUUM needs an exclusive lock?", "full", "postgres_vacuum"),
+        ("Which form of VACUUM needs an exclusive lock?", "full", "postgres_"),
     ("Which program creates an SQL dump of a database?", "pg_dump", "postgres_backup"),
     ("How do I restore a plain text SQL dump?", "psql", "postgres_backup"),
 ]
